@@ -42,10 +42,5 @@
             "default": "./dist/auth/index.js"
         },
         "./package.json": "./package.json"
-    },
-    "release": {
-        "branches": [
-            "main"
-        ]
     }
 }
