@@ -1,0 +1,55 @@
+name: back merge
+
+on:
+  workflow_run:
+    workflows: [publish]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: back-merge
+  cancel-in-progress: false
+
+jobs:
+  back-merge:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get release bot token
+        id: bot
+        uses: actions/create-github-app-token@v2
+        with:
+          client-id: ${{ vars.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+
+      - name: Checkout dev
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+          fetch-depth: 0
+          token: ${{ steps.bot.outputs.token }}
+
+      - name: Merge main into dev
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          BOT: ${{ steps.bot.outputs.app-slug }}[bot]
+        run: |
+          git config user.name "$BOT"
+          git config user.email "$BOT@users.noreply.github.com"
+          git fetch origin main
+
+          if git merge-base --is-ancestor origin/main HEAD; then
+            echo "dev already contains main - nothing to do"
+            exit 0
+          fi
+
+          if git merge origin/main -m "chore: merge main into dev"; then
+            git push origin dev
+          else
+            git merge --abort
+            gh pr create --base dev --head main \
+              --title "chore: merge main into dev" \
+              --body "Automatic back-merge hit conflicts - resolve by hand." \
+              || echo "Back-merge PR already open"
+          fi
