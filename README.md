@@ -4,7 +4,7 @@
 
 <div align="center">
   <a href="https://www.npmjs.com/package/@hatsuboshi/types"><img src="https://img.shields.io/npm/v/%40hatsuboshi%2Ftypes?style=for-the-badge&logo=npm&label=%40hatsuboshi%2Ftypes&color=red"></a>
-  <img src="https://img.shields.io/github/check-runs/hatsuboshi-app/types/main?nameFilter=publish&style=for-the-badge&logo=github&label=Checks">
+  <img src="https://img.shields.io/github/check-runs/hatsuboshi-app/types/main?nameFilter=npm&style=for-the-badge&logo=github&label=Checks">
   <img src="https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white">
   <img src="https://img.shields.io/badge/Vitest-%23252529.svg?style=for-the-badge&logo=vitest&logoColor=FCC72B">
 </div>
@@ -35,7 +35,7 @@ We demonstrate here some features of the package using the [PIdol](https://docs.
 new PIdol()
 
 // From partial data
-new PIdol({ name: { ja: "Hello" } })
+new PIdol({ name: { ja: "Hello", en: null, ro: null } })
 
 // From JSON data returned by an API
 const res = await fetch(...)
@@ -56,34 +56,35 @@ This package is written in TypeScript with no runtime dependencies. It uses [tsu
 To build the package for publishing to npm or local use (to the `./dist` folder, by default):
 
 ```bash
-$ npm run build
+npm run build
 ```
 
 To generate static HTML documentation pages (to the `./docs` folder, by default):
 
 ```bash
-$ npm run docs
+npm run docs
 ```
 
 To run unit tests:
 
 ```bash
-$ npm run test
+npm run test
 ```
 
 ## Deployment
 
-This package uses [GitHub Actions](https://github.com/features/actions) to automatically run CI/CD pipelines for publishing. Versioning is handled by [semantic-release](https://github.com/semantic-release/semantic-release).
+Releases are fully automated with [GitHub Actions](https://github.com/features/actions) and [semantic-release](https://github.com/semantic-release/semantic-release). Version numbers are never set by hand: semantic-release works out the next version from the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) messages since the last release (`fix:` → patch, `feat:` → minor, breaking change → major). If none of the new commits call for a release, nothing is published.
 
-- The `main` branch automatically publishes the package to npm ([`@hatsuboshi/types`](https://www.npmjs.com/package/@hatsuboshi/types)) when the commits since the previous release warrant a new version according to the configured [semantic-release](https://github.com/semantic-release/semantic-release) rules.
-  - If a new version is published, it also automatically pushes generated documentation artifacts to [docs repo](https://github.com/hatsuboshi-app/docs),
-  - ...which then automatically deploys the up-to-date documentation to [`https://docs.hatsuboshi.app/types`](https://docs.hatsuboshi.app/types)
+| On push to | Version | npm tag | Docs |
+|---|---|---|---|
+| `main` | `X.Y.Z` | `latest` | [`/types/latest/`](https://docs.hatsuboshi.app/types/latest/) and `/types/vX.Y.Z/` |
+| `dev` | `X.Y.Z-beta.N` | `beta` | `/types/vX.Y.Z-beta.N/` |
 
 ## Contributing
 
 Feel free to [open an issue](https://github.com/hatsuboshi-app/types/issues/new) for any bugs, feature requests, or questions to do with this package.
 
-When contributing, please use _feature branching_ when implementing new features, and submit a pull request titled using the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification, targeting the `main` branch.
+When contributing, please use _feature branching_ when implementing new features, and submit a pull request titled using the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification, targeting the `dev` branch.
 
 Feel free to contact me, [@HuzzuDesu on Twitter](https://x.com/HuzzuDesu) or `@huzzudesu` on Discord for any other questions or inquiries.
 
@@ -91,5 +92,10 @@ Feel free to contact me, [@HuzzuDesu on Twitter](https://x.com/HuzzuDesu) or `@h
 
 ## Disclaimer
 
+> [!IMPORTANT]
+> Hatsuboshi App is developed by humans, for humans (well, as for our API, for robots too). We may use AI-assisted coding tools such as Claude Code in order to improve the efficiency of our development process, but all code changes will need to meet our (very strict) human standards via review.
+> 
+> **We will never use AI-generated user-facing content (such as graphics, UI design, icons, etc.) in our project.**
+
 > [!WARNING]
-> This package is a part of a fan-made project and **NOT** an officially endorsed app for Gakuen IDOLM@STER, nor is it associated with BNEI, QualiArts Inc., or any other official entities. All rights to the original game assets, content, and intellectual property belong to their respective copyright owners.
+> This is a part of a fan-made project and **NOT** an officially endorsed app for Gakuen IDOLM@STER, nor is it associated with BNEI, QualiArts Inc., or any other official entities. All rights to the original game assets, content, and intellectual property belong to their respective copyright owners.
